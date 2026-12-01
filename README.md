@@ -1,35 +1,30 @@
 # Blog
 
-Next.js site whose posts live in a separate notes vault (Obsidian / iA Writer). The vault is the
-source of truth; `content/{posts,til}/` and `public/{posts,til}/` are generated copies.
+Next.js site. Posts are written in a separate Obsidian vault and pushed here by
+the [Enveloppe](https://github.com/Enveloppe/obsidian-enveloppe) plugin. The vault
+is the source of truth: never edit `content/` or `public/images/` by hand.
 
 ## Publishing
 
-1. In any vault note, add frontmatter:
+1. Create a note from the **Blog post** (or **TIL**) template:
 
    ```yaml
    ---
    publish: true
-   date: 2026-11-30
-   title: My post          # optional, defaults to the filename
-   slug: my-post           # optional, keep it stable once published
-   excerpt: One-liner      # optional
-   tags: [tech]            # optional
+   date: 2026-12-01
+   title: My post
+   slug: my-post      # the URL — keep it stable once published
+   excerpt: One-liner
+   tags: [tech]
    ---
    ```
 
-   Notes inside the vault's `TIL/` folder publish as TILs at `/til/<slug>`
-   (use the vault's `TIL` template); everything else publishes as a post at `/posts/<slug>`.
-   Notes in `Templates/` are never published.
+2. Run **Enveloppe: Upload single current active note** (Mac or phone).
 
-2. Run `npm run publish` (`-- --dry-run` to preview, `-- --no-push` to skip the push).
+Enveloppe pushes the note to `content/posts/<slug>.md` (or `content/til/` for notes
+in the vault's `TIL/` folder) and its images to `public/images/`, merges, and
+Netlify deploys. To unpublish, set `publish: false` and run **Enveloppe: Purge
+depublished and deleted files**.
 
-The script mirrors every `publish: true` note into the repo (copying embedded
-images, converting `[[wikilinks]]`), commits only those paths, and pushes —
-Netlify deploys from there. To unpublish, set `publish: false` and run it again.
-Never edit `content/` by hand; the next publish overwrites it.
-
-## Setup
-
-Copy `.env.example` to `.env` and set `VAULT_PATH` to the vault folder.
-`.env` is gitignored, so the path never gets committed.
+Enveloppe writes links as repo paths (`/content/posts/x.md`, `/public/images/a.png`);
+`lib/rehypeVaultLinks.ts` maps them to site URLs at render time.
