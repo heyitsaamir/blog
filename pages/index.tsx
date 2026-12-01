@@ -85,6 +85,5 @@ const posts = await getAllPosts();
 
 return {
 props: { posts },
-revalidate: 3600, // Fallback: regenerate every hour if not manually triggered
 };
 };
