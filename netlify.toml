@@ -1,0 +1,5 @@
+# Enveloppe (the Obsidian publishing plugin) pushes each publish to a short-lived
+# "Blog-<date>" branch and auto-merges it. Skip previews for those branches;
+# the merge to main triggers the real deploy. Exit 0 = skip, 1 = build.
+[build]
+  ignore = 'case "$HEAD" in Blog-*) exit 0 ;; *) exit 1 ;; esac'

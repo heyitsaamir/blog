@@ -1,5 +1,6 @@
 import rehypeFormat from "rehype-format";
 import rehypePele from "./rehypePele";
+import rehypeVaultLinks from "./rehypeVaultLinks";
 import rehypePrismPlus from "rehype-prism-plus";
 import rehypeRaw from "rehype-raw";
 // import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -22,6 +23,7 @@ export default async function markdownToHtml(markdown: string, theme?: 'dark' | 
     //    "*": ["className"], // To allow diagram classes to continue to work
     //  },
     //})
+    .use(rehypeVaultLinks)
     .use(rehypePele)
     .use(rehypePrismPlus, { ignoreMissing: true })
     .use(rehypeFormat)
