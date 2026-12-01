@@ -2,9 +2,11 @@
  * Publishes posts from a dedicated notes vault into this repo.
  * Only the folder in VAULT_PATH (set in .env) is ever read.
  *
- * Any note in the vault with `publish: true` in its frontmatter is a post.
- * This script makes `content/posts/` and `public/posts/` an exact mirror of
- * those notes, then commits and pushes (which triggers a Netlify deploy).
+ * Any note in the vault with `publish: true` in its frontmatter is published.
+ * Notes inside the vault's `TIL/` folder become TILs (/til/<slug>); every
+ * other note becomes a post (/posts/<slug>). Notes in `Templates/` are skipped.
+ * This script makes `content/{posts,til}/` and `public/{posts,til}/` an exact
+ * mirror of those notes, then commits and pushes (which triggers a Netlify deploy).
  *
  *   npm run publish              # sync, commit, push
  *   npm run publish -- --dry-run # show what would happen, write nothing
@@ -20,11 +22,11 @@
  *
  * Body conversions:
  *   ![[image.png]] / ![[image.png|400]] / ![[image.png|alt text|400]]
- *       -> image copied to public/posts/<slug>/ and embedded
+ *       -> image copied to public/<kind>/<slug>/ and embedded
  *   ![alt](relative/image.png)  -> same, resolved by filename
- *   [[Note]] / [[Note|label]]   -> link to that post if it's published, else plain text
+ *   [[Note]] / [[Note|label]]   -> link to that post/TIL if it's published, else plain text
  *
- * The vault is the source of truth: never edit content/posts by hand.
+ * The vault is the source of truth: never edit content/ by hand.
  */
 import { execFileSync } from "child_process";
 import fs from "fs";
@@ -36,8 +38,10 @@ const REPO = path.resolve(__dirname, "..");
 // VAULT_PATH comes from .env (gitignored; loaded by `npm run publish`) so the
 // vault's location is never committed.
 const VAULT = process.env.VAULT_PATH?.replace(/^~(?=\/)/, process.env.HOME ?? "~") ?? "";
-const CONTENT_DIR = path.join(REPO, "content/posts");
-const PUBLIC_DIR = path.join(REPO, "public/posts");
+const KINDS = ["posts", "til"] as const;
+type Kind = (typeof KINDS)[number];
+const TIL_FOLDER = "til"; // top-level vault folder (case-insensitive) holding TILs
+const TEMPLATES_FOLDER = "templates";
 const IGNORED_DIRS = new Set([".obsidian", ".trash", ".git", "node_modules"]);
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 
@@ -46,6 +50,7 @@ const DRY_RUN = args.has("--dry-run");
 const NO_PUSH = args.has("--no-push");
 
 type Note = {
+  kind: Kind;
   file: string;
   name: string; // filename without .md
   data: Record<string, unknown>;
@@ -102,6 +107,9 @@ function main() {
   const errors: string[] = [];
   for (const file of files) {
     if (!file.endsWith(".md") || file.endsWith(".excalidraw.md")) continue;
+    const topFolder = rel(file).split(path.sep)[0].toLowerCase();
+    if (topFolder === TEMPLATES_FOLDER) continue;
+    const kind: Kind = topFolder === TIL_FOLDER ? "til" : "posts";
     const raw = fs.readFileSync(file, "utf8");
     if (!raw.startsWith("---")) continue;
     let parsed;
@@ -118,18 +126,19 @@ function main() {
     const title = String(parsed.data.title ?? name);
     const slug = String(parsed.data.slug ?? slugify(title, { lower: true, strict: true }));
     if (!toIsoDate(parsed.data.date)) errors.push(`${rel(file)}: missing or invalid \`date\``);
-    notes.push({ file, name, data: parsed.data, body: parsed.content, title, slug });
+    notes.push({ kind, file, name, data: parsed.data, body: parsed.content, title, slug });
   }
 
   const seen = new Map<string, string>();
   for (const n of notes) {
-    const prev = seen.get(n.slug);
+    const key = `${n.kind}/${n.slug}`;
+    const prev = seen.get(key);
     if (prev) errors.push(`duplicate slug "${n.slug}" in ${rel(prev)} and ${rel(n.file)}`);
-    seen.set(n.slug, n.file);
+    seen.set(key, n.file);
   }
   if (errors.length) fail(`Can't publish:\n  ${errors.join("\n  ")}`);
 
-  const slugByNote = new Map(notes.map((n) => [n.name.toLowerCase(), n.slug]));
+  const urlByNote = new Map(notes.map((n) => [n.name.toLowerCase(), `/${n.kind}/${encodeURIComponent(n.slug)}`]));
   const outputs = new Map<string, string>(); // repo-relative path -> source (string content or file path)
   const copies = new Map<string, string>(); // repo-relative dest -> absolute src
   const warnings: string[] = [];
@@ -143,7 +152,7 @@ function main() {
         warn(`image not found: ${target}`);
         return "";
       }
-      const dest = `public/posts/${note.slug}/${webSafeName(src)}`;
+      const dest = `public/${note.kind}/${note.slug}/${webSafeName(src)}`;
       copies.set(dest, src);
       const url = "/" + dest.replace(/^public\//, "").split("/").map(encodeURIComponent).join("/");
       const altAttr = alt.replace(/"/g, "&quot;");
@@ -172,14 +181,18 @@ function main() {
           return embedImage(decodeURIComponent(target), alt);
         })
         // [[Note]], [[Note|label]], [[Note#Heading|label]]
-        .replace(/\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, (_m, target: string, _h, label?: string) => {
-          const text = (label ?? target).trim();
-          const slug = slugByNote.get(target.trim().toLowerCase());
-          if (!slug) {
-            if (byName.has(target.trim().toLowerCase())) warn(`[[${target}]] isn't published; rendered as plain text`);
+        // Also [[Folder/Note]] and [[Note.md]] — Obsidian inserts paths when names collide.
+        .replace(/\[\[([^\]|#]*)(#[^\]|]*)?(?:\|([^\]]*))?\]\]/g, (_m, target: string, heading?: string, label?: string) => {
+          // [[#Heading]] points within the same note; headings have no anchors, so keep the text.
+          if (!target.trim()) return (label ?? heading?.slice(1) ?? "").trim();
+          const key = path.basename(target.trim(), ".md").toLowerCase();
+          const text = (label ?? path.basename(target.trim(), ".md")).trim();
+          const url = urlByNote.get(key);
+          if (!url) {
+            if (byName.has(key)) warn(`[[${target}]] isn't published; rendered as plain text`);
             return text;
           }
-          return `[${text}](/posts/${encodeURIComponent(slug)})`;
+          return `[${text}](${url})`;
         });
 
     // Don't touch anything inside fenced code blocks or inline code.
@@ -196,12 +209,14 @@ function main() {
       excerpt: note.data.excerpt ? String(note.data.excerpt) : "",
       tags: Array.isArray(tags) ? tags.map(String) : typeof tags === "string" ? [tags] : [],
     };
-    outputs.set(`content/posts/${note.slug}.md`, grayMatter.stringify(body + "\n", frontmatter));
+    outputs.set(`content/${note.kind}/${note.slug}.md`, grayMatter.stringify(body + "\n", frontmatter));
   }
 
   // Mirror: compute what changes vs. what's on disk.
+  const paths = KINDS.flatMap((k) => [`content/${k}`, `public/${k}`]);
   const existing = new Set(
-    [CONTENT_DIR, PUBLIC_DIR]
+    paths
+      .map((p) => path.join(REPO, p))
       .filter((d) => fs.existsSync(d))
       .flatMap((d) => walk(d))
       .map((f) => path.relative(REPO, f)),
@@ -215,7 +230,8 @@ function main() {
     return !next.equals(fs.readFileSync(abs));
   });
 
-  console.log(`Found ${notes.length} published note(s) in the vault.`);
+  const tilCount = notes.filter((n) => n.kind === "til").length;
+  console.log(`Found ${notes.length - tilCount} post(s) and ${tilCount} TIL(s) in the vault.`);
   for (const w of warnings) console.log(`  ⚠ ${w}`);
   for (const f of changed) console.log(`  ${existing.has(f) ? "~" : "+"} ${f}`);
   for (const f of removed) console.log(`  - ${f}`);
@@ -235,17 +251,20 @@ function main() {
     if (outputs.has(f)) fs.writeFileSync(abs, outputs.get(f)!);
     else fs.copyFileSync(copies.get(f)!, abs);
   }
-  removeEmptyDirs(PUBLIC_DIR);
+  for (const k of KINDS) removeEmptyDirs(path.join(REPO, "public", k));
 
   // Commit only the generated paths, so unrelated work in the repo is untouched.
   const git = (...a: string[]) => execFileSync("git", a, { cwd: REPO, stdio: "inherit" });
-  const paths = ["content/posts", "public/posts"];
-  git("add", "-A", "--", ...paths);
+  // git rejects pathspecs that match nothing, so only pass dirs that exist or just got emptied.
+  const touched = paths.filter(
+    (p) => fs.existsSync(path.join(REPO, p)) || removed.some((f) => f.startsWith(p + "/")),
+  );
+  git("add", "-A", "--", ...touched);
   const titles = notes
-    .filter((n) => changed.some((f) => f === `content/posts/${n.slug}.md`))
-    .map((n) => n.title);
-  const summary = titles.length ? titles.join(", ") : "update posts";
-  git("commit", "-m", `publish: ${summary}`, "--", ...paths);
+    .filter((n) => changed.includes(`content/${n.kind}/${n.slug}.md`))
+    .map((n) => (n.kind === "til" ? `TIL ${n.title}` : n.title));
+  const summary = titles.length ? titles.join(", ") : "update content";
+  git("commit", "-m", `publish: ${summary}`, "--", ...touched);
   if (NO_PUSH) {
     console.log("\nCommitted. Skipping push (--no-push).");
     return;

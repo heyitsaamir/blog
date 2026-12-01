@@ -1,8 +1,8 @@
 import { GetServerSideProps } from "next";
-import { getAllPosts } from "../lib/postsApi";
+import { getAllPosts, getAllTils } from "../lib/postsApi";
 import { SITE_URL } from "../lib/constants";
 
-function generateSiteMap(posts: { slug: string; date: string }[]) {
+function generateSiteMap(posts: { path: string; date: string }[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
      <!-- Homepage -->
@@ -17,12 +17,18 @@ function generateSiteMap(posts: { slug: string; date: string }[]) {
        <changefreq>daily</changefreq>
        <priority>0.8</priority>
      </url>
-     <!-- Individual blog posts -->
+     <!-- TIL listing page -->
+     <url>
+       <loc>${SITE_URL}/til</loc>
+       <changefreq>daily</changefreq>
+       <priority>0.8</priority>
+     </url>
+     <!-- Individual posts and TILs -->
      ${posts
-       .map(({ slug, date }) => {
+       .map(({ path, date }) => {
          return `
        <url>
-         <loc>${SITE_URL}/posts/${slug}</loc>
+         <loc>${SITE_URL}${path}</loc>
          <lastmod>${new Date(date).toISOString()}</lastmod>
          <changefreq>monthly</changefreq>
          <priority>0.7</priority>
@@ -40,16 +46,12 @@ function SiteMap() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  // Fetch all posts
-  const posts = await getAllPosts();
+  const [posts, tils] = await Promise.all([getAllPosts(), getAllTils()]);
 
-  // Generate the XML sitemap
-  const sitemap = generateSiteMap(
-    posts.map((post) => ({
-      slug: post.slug,
-      date: post.date,
-    }))
-  );
+  const sitemap = generateSiteMap([
+    ...posts.map((post) => ({ path: `/posts/${post.slug}`, date: post.date })),
+    ...tils.map((til) => ({ path: `/til/${til.slug}`, date: til.date })),
+  ]);
 
   res.setHeader("Content-Type", "text/xml");
   res.write(sitemap);
