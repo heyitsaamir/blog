@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 
 const NAV = [
-	{ href: "/", label: "posts", match: (p: string) => p === "/" || p.startsWith("/posts") },
-	{ href: "/til", label: "til", match: (p: string) => p.startsWith("/til") },
+	{ href: "/", label: "Posts", match: (p: string) => p === "/" || p.startsWith("/posts") },
+	{ href: "/til", label: "TIL", match: (p: string) => p.startsWith("/til") },
 ];
 
 const Header = () => {
@@ -12,10 +12,12 @@ const Header = () => {
 	return (
 		<header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-8">
 			<h2 className="text-2xl md:text-4xl font-bold tracking-tight md:tracking-tighter leading-tight text-stone-900 dark:text-stone-100">
-				<Link href="/" className="hover:underline underline-offset-[3px]">
+				<Link href="/" className="name-mark__link" data-text="aamir jawaid">
 					aamir jawaid
 				</Link>
-				.
+				<span className="name-mark__dot" aria-hidden="true">
+					.
+				</span>
 			</h2>
 			<nav className="flex gap-5 text-base md:text-lg">
 				{NAV.map(({ href, label, match }) => {

@@ -48,3 +48,77 @@
       flex: 1;
   }
 }
+
+@layer components {
+  /* Header name: underline draws in left→right, then the period hops. */
+  /* The underline lives on a transparent copy of the text in ::after, so it
+     keeps the real text-decoration look (skip-ink around the j) while a
+     clip-path reveals it left→right. */
+  .name-mark__link {
+    position: relative;
+    text-decoration: none;
+  }
+
+  .name-mark__link:hover,
+  .name-mark__link:focus-visible {
+    text-decoration: none;
+  }
+
+  .name-mark__link::after {
+    content: attr(data-text);
+    content: attr(data-text) / ""; /* hide the copy from screen readers */
+    position: absolute;
+    inset: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    color: transparent;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: theme("colors.stone.900");
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 350ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .dark .name-mark__link::after {
+    text-decoration-color: theme("colors.stone.100");
+  }
+
+  .name-mark__link:focus-visible::after {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .name-mark__dot {
+    display: inline-block;
+    transform-origin: 50% 85%;
+  }
+
+  .name-mark__link:focus-visible + .name-mark__dot {
+    animation: name-mark-dot 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
+  }
+
+  /* Only real pointers get the hover effect; on touch screens a tap would
+     otherwise leave the underline stuck on. */
+  @media (hover: hover) {
+    .name-mark__link:hover::after {
+      clip-path: inset(0 0 0 0);
+    }
+
+    .name-mark__link:hover + .name-mark__dot {
+      animation: name-mark-dot 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
+    }
+  }
+
+  @keyframes name-mark-dot {
+    0% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-0.28em) scale(1.25); }
+    65% { transform: translateY(0) scale(0.9, 1.1); }
+    82% { transform: translateY(0) scale(1.15, 0.85); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .name-mark__link::after { transition: none; }
+    .name-mark__link:hover + .name-mark__dot,
+    .name-mark__link:focus-visible + .name-mark__dot { animation: none; }
+  }
+}
