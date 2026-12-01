@@ -1,5 +1,6 @@
 /**
- * Publishes posts from the Obsidian vault (iCloud) into this repo.
+ * Publishes posts from the Blog vault (iCloud Drive › Writing › Blog) into this repo.
+ * Only that vault is ever read — the personal vault is never touched.
  *
  * Any note in the vault with `publish: true` in its frontmatter is a post.
  * This script makes `content/posts/` and `public/posts/` an exact mirror of
@@ -36,7 +37,7 @@ const VAULT =
   process.env.VAULT_PATH ??
   path.join(
     os.homedir(),
-    "Library/Mobile Documents/iCloud~md~obsidian/Documents/Personal",
+    "Library/Mobile Documents/com~apple~CloudDocs/Writing/Blog",
   );
 const REPO = path.resolve(__dirname, "..");
 const CONTENT_DIR = path.join(REPO, "content/posts");
@@ -185,7 +186,7 @@ function main() {
         });
 
     // Don't touch anything inside fenced code blocks or inline code.
-    const body = note.body
+    const body = stripEditorCruft(note.body, note.title)
       .split(/(^```[\s\S]*?^```|`[^`\n]+`)/m)
       .map((chunk, i) => (i % 2 === 1 ? chunk : convert(chunk)))
       .join("")
@@ -254,6 +255,15 @@ function main() {
   }
   git("push");
   console.log("\n✓ Pushed. Netlify will deploy shortly.");
+}
+
+// iA Writer appends an authorship footer ("---\nAnnotations: ...") to the end
+// of files, and drafts often start with "# Title" — neither belongs in the post.
+function stripEditorCruft(body: string, title: string) {
+  let out = body.replace(/\n-{3,}\s*\nAnnotations: [\s\S]*$/, "\n");
+  const h1 = out.match(/^\s*# (.+)\n/);
+  if (h1 && h1[1].trim().toLowerCase() === title.trim().toLowerCase()) out = out.slice(h1[0].length);
+  return out;
 }
 
 function rel(file: string) {

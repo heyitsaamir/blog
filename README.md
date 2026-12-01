@@ -1,6 +1,7 @@
 # Blog
 
-Next.js site whose posts live in my Obsidian vault (iCloud). The vault is the
+Next.js site whose posts live in my Blog vault (iCloud Drive › Writing › Blog,
+opened in both Obsidian and iA Writer). The vault is the
 source of truth; `content/posts/` and `public/posts/` are generated copies.
 
 ## Publishing
