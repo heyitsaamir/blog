@@ -1,9 +1,10 @@
 ---
+publish: true
 title: Rewriting the Teams CLI
-date: '2026-05-26T05:38:52Z'
-excerpt: ''
-tags: []
+slug: 18_rewriting-the-teams-cli
+date: 2026-05-26T05:38:52Z
 ---
+
 I’m a maintainer for the Microsoft Teams SDK, which simplifies the contract between the Teams platform and external services. We’d been spending a lot of time rebuilding the SDK over the past year, but when we did some user research, we discovered something surprising: the main difficulty folks face when building for our platform isn’t the integration the SDK simplifies — it’s onboarding onto the platform in the first place.
 
 As an engineer on the team, I already knew onboarding wasn’t trivial. I’d written a pile of shell scripts to do it for myself, and over time I’d accumulated even more to tweak settings and manage my apps. Once I learned that onboarding was one of the biggest hurdles for everyone else too, I decided to formalize those one-off scripts into an easy-to-use CLI that anyone could use to onboard and manage their Teams applications.
@@ -41,7 +42,7 @@ For agents, that’s fine — they can pull ids from a `.env` file or run both c
 
 So I made the CLI interactive:
 
-<img src="/posts/18_rewriting-the-teams-cli/teams-cli-1.gif" alt="" width="1308" />
+![1308](/public/images/teams-cli-1.gif)
 
 If `id` isn’t provided, the CLI does the intuitive thing: it runs `list` for you, makes the results selectable, and once you pick one, hands it straight to `teams app get`.
 
@@ -57,7 +58,7 @@ The CLI shouldn’t demand a lot of decision-making or cognitive overhead. Only 
 
 App creation is a good example. Using the Developer Portal, or constructing the manifest by hand, forced a series of decisions before you could even start: app name, developer details, descriptions, and so on. With the CLI, the only requirement is the app’s name. That’s it. Where the credentials live, what the endpoint is, which icons to use — all of it is customizable, but none of it is required.
 
-<img src="/posts/18_rewriting-the-teams-cli/teams-cli-2.gif" alt="" width="1308" />
+![1308](/public/images/teams-cli-2.gif)
 
 ## Dedicated commands for common operations
 
