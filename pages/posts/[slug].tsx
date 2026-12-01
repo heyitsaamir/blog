@@ -20,8 +20,6 @@ type Props = {
   morePosts: PostType[];
 };
 
-export const revalidate = 3600; // revalidate every hour
-
 export default function Post({ post, morePosts }: Props) {
   const router = useRouter();
   if (!router.isFallback && !post?.slug) {
@@ -83,8 +81,6 @@ export default function Post({ post, morePosts }: Props) {
             coverImage={post.coverImage}
             date={post.date}
             labels={post.labels}
-            source={post.source}
-            sourceUri={post.sourceUri}
           />
           <PostBody content={post.content} />
         </article>
@@ -152,7 +148,6 @@ export async function getStaticProps({ params }: Params) {
         content,
       },
     },
-    revalidate: 3600, // revalidate every hour
   };
 }
 
@@ -167,6 +162,6 @@ export async function getStaticPaths() {
         },
       };
     }),
-    fallback: 'blocking',
+    fallback: false,
   };
 }

@@ -36,6 +36,6 @@ export const getStaticProps: GetStaticProps = async () => {
   const allPosts = await getAllPosts();
 
   return {
-    props: { allPosts }, revalidate: 3600, // revalidate every hour
+    props: { allPosts },
   };
 };
