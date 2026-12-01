@@ -1,7 +1,6 @@
 # Blog
 
-Next.js site whose posts live in my Blog vault (iCloud Drive › Writing › Blog,
-opened in both Obsidian and iA Writer). The vault is the
+Next.js site whose posts live in a separate notes vault (Obsidian / iA Writer). The vault is the
 source of truth; `content/posts/` and `public/posts/` are generated copies.
 
 ## Publishing
@@ -26,4 +25,7 @@ images, converting `[[wikilinks]]`), commits only those paths, and pushes —
 Netlify deploys from there. To unpublish, set `publish: false` and run it again.
 Never edit `content/posts/` by hand; the next publish overwrites it.
 
-Override the vault location with `VAULT_PATH=...`.
+## Setup
+
+Copy `.env.example` to `.env` and set `VAULT_PATH` to the vault folder.
+`.env` is gitignored, so the path never gets committed.

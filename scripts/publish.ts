@@ -1,6 +1,6 @@
 /**
- * Publishes posts from the Blog vault (iCloud Drive › Writing › Blog) into this repo.
- * Only that vault is ever read — the personal vault is never touched.
+ * Publishes posts from a dedicated notes vault into this repo.
+ * Only the folder in VAULT_PATH (set in .env) is ever read.
  *
  * Any note in the vault with `publish: true` in its frontmatter is a post.
  * This script makes `content/posts/` and `public/posts/` an exact mirror of
@@ -28,18 +28,14 @@
  */
 import { execFileSync } from "child_process";
 import fs from "fs";
-import os from "os";
 import path from "path";
 import grayMatter from "gray-matter";
 import slugify from "slugify";
 
-const VAULT =
-  process.env.VAULT_PATH ??
-  path.join(
-    os.homedir(),
-    "Library/Mobile Documents/com~apple~CloudDocs/Writing/Blog",
-  );
 const REPO = path.resolve(__dirname, "..");
+// VAULT_PATH comes from .env (gitignored; loaded by `npm run publish`) so the
+// vault's location is never committed.
+const VAULT = process.env.VAULT_PATH?.replace(/^~(?=\/)/, process.env.HOME ?? "~") ?? "";
 const CONTENT_DIR = path.join(REPO, "content/posts");
 const PUBLIC_DIR = path.join(REPO, "public/posts");
 const IGNORED_DIRS = new Set([".obsidian", ".trash", ".git", "node_modules"]);
@@ -91,7 +87,8 @@ function fail(msg: string): never {
 }
 
 function main() {
-  if (!fs.existsSync(VAULT)) fail(`Vault not found at ${VAULT} (set VAULT_PATH to override)`);
+  if (!VAULT) fail("VAULT_PATH is not set. Add it to .env (see .env.example).");
+  if (!fs.existsSync(VAULT)) fail(`Vault not found at VAULT_PATH=${VAULT}`);
 
   const files = walk(VAULT);
   // Obsidian resolves links/embeds by filename, so index every file by basename.
