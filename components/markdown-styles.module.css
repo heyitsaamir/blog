@@ -21,3 +21,15 @@
   margin-inline-start: auto;
   margin-inline-end: auto;
 }
+
+.markdown figure {
+  @apply my-8;
+}
+
+.markdown figure img {
+  @apply my-0;
+}
+
+.markdown figcaption {
+  @apply mt-3 text-center text-sm italic text-gray-500 dark:text-gray-400;
+}

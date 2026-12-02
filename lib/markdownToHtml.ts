@@ -1,6 +1,7 @@
 import rehypeFormat from "rehype-format";
 import rehypePele from "./rehypePele";
 import rehypeVaultLinks from "./rehypeVaultLinks";
+import rehypeImageCaptions from "./rehypeImageCaptions";
 import rehypePrismPlus from "rehype-prism-plus";
 import rehypeRaw from "rehype-raw";
 // import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -24,6 +25,7 @@ export default async function markdownToHtml(markdown: string, theme?: 'dark' | 
     //  },
     //})
     .use(rehypeVaultLinks)
+    .use(rehypeImageCaptions)
     .use(rehypePele)
     .use(rehypePrismPlus, { ignoreMissing: true })
     .use(rehypeFormat)
