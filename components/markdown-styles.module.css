@@ -31,5 +31,6 @@
 }
 
 .markdown figcaption {
-  @apply mt-3 text-center text-sm italic text-gray-500 dark:text-gray-400;
+  /* color comes from .prose / dark:prose-invert; a dark: variant here would get module-scoped */
+  @apply mt-3 text-center text-sm italic;
 }
