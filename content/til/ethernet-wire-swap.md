@@ -19,3 +19,6 @@ Basically, the end result ended up being this:
 Each wired pair caries the signal and the mirror image in two physical wires. They are twisted together so the noise gets cancelled out. But when the signals get swapped at the jack, the data is no longer being cancelled out since the paired wire is no longer carrying the mirrored signal -- it's carrying a completely different signal. This results in a noisy signal by the time you get it at the computer.
 
 To fix, you need to correct the swapped wires and pair them back up with the their mirrored counterpart.
+
+![IMG_1509.jpeg](/public/images/img_1509.jpeg)
+Notice how the wires were swapped?
