@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
 
@@ -11,14 +13,36 @@ import { visit } from "unist-util-visit";
  *
  * Enveloppe also turns `![[a.png|600]]` into `![600](...)`, so a purely
  * numeric alt (600 or 600x400) becomes the image width.
+ *
+ * Enveloppe uploads attachments under their vault name ("Pasted image 1.png")
+ * but may write the link slugified ("pasted-image-1.png"), so /public/ links
+ * are resolved to the real file by comparing normalized names.
  */
 const CONTENT_LINK = /^\/content\/(posts|til)\/([^#?]+?)(?:\.md)?([#?].*)?$/;
 const SIZE_ALT = /^(\d+)(?:x(\d+))?$/;
 
+const normalize = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, "-");
+
+function resolvePublic(urlPath: string): string {
+  let decoded: string;
+  try {
+    decoded = decodeURI(urlPath);
+  } catch {
+    decoded = urlPath;
+  }
+  const dir = path.join(process.cwd(), "public", path.dirname(decoded));
+  const want = path.basename(decoded);
+  let name = want;
+  if (!fs.existsSync(path.join(dir, want)) && fs.existsSync(dir)) {
+    name = fs.readdirSync(dir).find((f) => normalize(f) === normalize(want)) ?? want;
+  }
+  return encodeURI(path.posix.join(path.posix.dirname(decoded), name));
+}
+
 function rewrite(url: string): string {
   const content = url.match(CONTENT_LINK);
   if (content) return `/${content[1]}/${content[2]}${content[3] ?? ""}`;
-  if (url.startsWith("/public/")) return url.slice("/public".length);
+  if (url.startsWith("/public/")) return resolvePublic(url.slice("/public".length));
   return url;
 }
 
@@ -36,6 +60,8 @@ export default function rehypeVaultLinks() {
           props.width = size[1];
           if (size[2]) props.height = size[2];
           props.alt = "";
+        } else if (typeof props.alt === "string" && /\.(png|jpe?g|gif|webp|svg)$/i.test(props.alt)) {
+          props.alt = ""; // a bare filename isn't useful alt text
         }
       }
     });
