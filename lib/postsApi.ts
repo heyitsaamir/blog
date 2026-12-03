@@ -3,6 +3,7 @@ import path from "path";
 import grayMatter from "gray-matter";
 import type PostType from "../interfaces/post";
 import { slugFromFileName } from "./slug";
+import { contentDate } from "./contentDate";
 
 // Pushed from the Blog vault by the Enveloppe Obsidian plugin — don't edit by hand.
 // "posts" are regular posts; "til" are short Today-I-Learned notes.
@@ -11,12 +12,13 @@ export type ContentKind = "posts" | "til";
 const dirFor = (kind: ContentKind) => path.join(process.cwd(), "content", kind);
 
 function readEntry(kind: ContentKind, file: string): PostType {
-  const { data, content } = grayMatter(fs.readFileSync(path.join(dirFor(kind), file), "utf8"));
-  const date = data.date instanceof Date ? data.date.toISOString() : String(data.date);
+  const filePath = path.join(dirFor(kind), file);
+  const { data, content } = grayMatter(fs.readFileSync(filePath, "utf8"));
+  const date = contentDate(data.date, filePath);
   const slug = slugFromFileName(file);
   return {
     slug,
-    title: data.title ? String(data.title) : slug,
+    title: data.title ? String(data.title) : file.replace(/\.md$/, ""),
     date,
     excerpt: data.excerpt ?? "",
     labels: Array.isArray(data.tags) ? data.tags.map(String) : [],

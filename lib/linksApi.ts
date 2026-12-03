@@ -5,6 +5,7 @@ import slugify from "slugify";
 import { fromHtml } from "hast-util-from-html";
 import { toString } from "hast-util-to-string";
 import markdownToHtml from "./markdownToHtml";
+import { contentDate } from "./contentDate";
 
 /**
  * Links: things shared from the Blog vault's `Links/` folder (pushed to
@@ -12,8 +13,7 @@ import markdownToHtml from "./markdownToHtml";
  * come straight from the iOS share sheet:
  *
  *   ---
- *   publish: true
- *   date: 2026-12-02
+ *   date: 2026-12-02        # optional: otherwise the date it was first published
  *   url: https://...        # optional: otherwise the first URL in the body
  *   title: ...              # optional: otherwise fetched from the page
  *   ---
@@ -172,7 +172,7 @@ async function readLink(file: string): Promise<LinkEntry | null> {
     kind === "youtube" ? await previewYoutube(rawUrl) : kind === "x" ? await previewX(rawUrl) : await previewArticle(rawUrl);
   const host = u.hostname.replace(/^www\./, "");
 
-  const date = data.date instanceof Date ? data.date.toISOString() : String(data.date ?? "");
+  const date = contentDate(data.date, path.join(DIR, file));
   return {
     slug: linkAnchor(file.replace(/\.md$/, "")),
     date,
