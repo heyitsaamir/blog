@@ -1,6 +1,7 @@
 import cn from "classnames";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import NameMark from "./NameMark";
 
 const NAV = [
 	{ href: "/posts", label: "Posts", match: (p: string) => p.startsWith("/posts") },
@@ -13,12 +14,7 @@ const Header = () => {
 	return (
 		<header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-8">
 			<h2 className="text-2xl md:text-4xl font-bold tracking-tight md:tracking-tighter leading-tight text-stone-900 dark:text-stone-100">
-				<Link href="/" className="name-mark__link" data-text="aamir jawaid">
-					aamir jawaid
-				</Link>
-				<span className="name-mark__dot" aria-hidden="true">
-					.
-				</span>
+				<NameMark />
 			</h2>
 			<nav className="flex gap-5 text-base md:text-lg">
 				{NAV.map(({ href, label, match }) => {

@@ -8,7 +8,7 @@ export default function ThemeToggle() {
     return (
         <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
+            className="-m-2 p-2 text-stone-400 hover:text-stone-300 transition-colors"
             aria-label="Toggle theme"
         >
             {theme === 'light' ? (
@@ -18,7 +18,7 @@ export default function ThemeToggle() {
                     viewBox="0 0 24 24"
                     strokeWidth={1.5}
                     stroke="currentColor"
-                    className="w-6 h-6"
+                    className="w-5 h-5"
                 >
                     <path
                         strokeLinecap="round"
@@ -33,7 +33,7 @@ export default function ThemeToggle() {
                     viewBox="0 0 24 24"
                     strokeWidth={1.5}
                     stroke="currentColor"
-                    className="w-6 h-6"
+                    className="w-5 h-5"
                 >
                     <path
                         strokeLinecap="round"

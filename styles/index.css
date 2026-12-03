@@ -116,6 +116,83 @@
     100% { transform: translateY(0) scale(1); }
   }
 
+  /* Long-press theme switch (see components/NameMark.tsx). The fx layer is a
+     bar in the current theme drawn over the name with its own copy of the
+     text; the wipe inside it is the same bar in the *other* theme, revealed
+     left→right. Colours come from data-from (the theme at press time), not
+     .dark, so nothing jumps when the site flips underneath at 2s. */
+  .name-mark {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .name-mark[data-from="light"] {
+    --nm-bar: theme("colors.stone.200");
+    --nm-ink: theme("colors.stone.900");
+    --nm-wipe-bar: theme("colors.stone.900");
+    --nm-wipe-ink: theme("colors.stone.100");
+  }
+
+  .name-mark[data-from="dark"] {
+    --nm-bar: theme("colors.stone.800");
+    --nm-ink: theme("colors.stone.100");
+    --nm-wipe-bar: theme("colors.stone.50");
+    --nm-wipe-ink: theme("colors.stone.900");
+  }
+
+  .name-mark__fx,
+  .name-mark__wipe {
+    position: absolute;
+    inset: -0.15em -0.35em;
+    padding: 0.15em 0.35em;
+    border-radius: 0.2em;
+    pointer-events: none;
+  }
+
+  /* Base (idle) values double as the cancel animation: the wipe eases back
+     right→left, and the bar fades once the retract is mostly done. */
+  .name-mark__fx {
+    background: var(--nm-bar);
+    color: var(--nm-ink);
+    opacity: 0;
+    transition: opacity 200ms ease-out 250ms;
+  }
+
+  .name-mark__wipe {
+    inset: 0;
+    background: var(--nm-wipe-bar);
+    color: var(--nm-wipe-ink);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 400ms cubic-bezier(0.16, 1, 0.3, 1); /* ease-out: fast → slow */
+  }
+
+  .name-mark[data-phase="armed"] .name-mark__fx,
+  .name-mark[data-phase="committed"] .name-mark__fx {
+    opacity: 1;
+    transition: opacity 150ms ease-out;
+  }
+
+  .name-mark[data-phase="armed"] .name-mark__wipe,
+  .name-mark[data-phase="committed"] .name-mark__wipe,
+  .name-mark[data-phase="fading"] .name-mark__wipe {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .name-mark[data-phase="armed"] .name-mark__wipe {
+    transition: clip-path 1000ms linear;
+  }
+
+  /* After the switch the wipe matches the page, so fading the bar out (with
+     the wipe held full) is seamless. */
+  .name-mark[data-phase="fading"] .name-mark__fx {
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .name-mark__link::after { transition: none; }
     .name-mark__link:hover + .name-mark__dot,
