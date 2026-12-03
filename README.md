@@ -13,7 +13,7 @@ is the source of truth: never edit `content/` or `public/images/` by hand.
    publish: true
    date: 2026-12-01
    title: My post
-   slug: my-post      # the URL — keep it stable once published
+   # URL comes from the note name ("My post" -> /posts/my-post); optional `slug:` overrides
    excerpt: One-liner
    tags: [tech]
    ---
@@ -21,7 +21,7 @@ is the source of truth: never edit `content/` or `public/images/` by hand.
 
 2. Run **Enveloppe: Upload single current active note** (Mac or phone).
 
-Enveloppe pushes the note to `content/posts/<slug>.md` (or `content/til/` for notes
+Enveloppe pushes the note to `content/posts/` (or `content/til/` for notes
 in the vault's `TIL/` folder) and its images to `public/images/`, merges, and
 Netlify deploys. To unpublish, set `publish: false` and run **Enveloppe: Purge
 depublished and deleted files**.
