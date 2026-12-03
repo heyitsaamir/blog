@@ -6,7 +6,7 @@ import { getAllPosts, getAllTils } from "../lib/postsApi";
 import { getAllLinks } from "../lib/linksApi";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, AUTHOR_NAME } from "../lib/constants";
 
-/** How many TILs and links the homepage shows under the pinned post. */
+/** How many posts, TILs and links the homepage shows under the pinned post. */
 const RECENT_COUNT = 10;
 
 type Kind = "post" | "til" | "link";
@@ -35,7 +35,7 @@ const labelLink =
   "uppercase tracking-wider text-xs text-stone-400 dark:text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:underline underline-offset-4 transition-colors";
 const muted = "text-sm text-stone-500 dark:text-stone-400";
 
-function Item({ item }: { item: FeedItem }) {
+function Item({ item, featured = false }: { item: FeedItem; featured?: boolean }) {
   const date = format(parseISO(item.date), "MMM d, yyyy");
   const tag = (
     <Link href={LIST_PAGE[item.kind]} className={`inline-block w-10 shrink-0 ${labelLink}`}>
@@ -43,8 +43,8 @@ function Item({ item }: { item: FeedItem }) {
     </Link>
   );
 
-  // Posts carry the page: bigger title, with the excerpt underneath.
-  if (item.kind === "post") {
+  // The pinned post carries the page: bigger title, with the excerpt underneath.
+  if (featured) {
     return (
       <li className="flex flex-col">
         <Link
@@ -59,7 +59,7 @@ function Item({ item }: { item: FeedItem }) {
     );
   }
 
-  // TILs and links stay to one quiet line.
+  // Everything else in the feed stays to one quiet line.
   return (
     <li className="flex items-baseline gap-3">
       {tag}
@@ -121,7 +121,7 @@ export default function Index({ latest, items, recentPosts }: Props) {
                 </Link>
               </h2>
               <ul className="mb-12">
-                <Item item={latest} />
+                <Item item={latest} featured />
               </ul>
             </>
           )}
@@ -153,6 +153,15 @@ export const getStaticProps = async () => {
     : null;
 
   const items: FeedItem[] = [
+    // Every post but the pinned one.
+    ...posts.slice(1).map((p) => ({
+      kind: "post" as const,
+      key: `post-${p.slug}`,
+      date: p.date,
+      title: p.title,
+      href: `/posts/${p.slug}`,
+      detail: "",
+    })),
     ...tils.map((t) => ({
       kind: "til" as const,
       key: `til-${t.slug}`,
