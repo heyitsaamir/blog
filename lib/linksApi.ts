@@ -38,6 +38,21 @@ export type LinkEntry = {
   videoId: string | null;
   /** HTML of the commentary. */
   comment: string;
+  /** Richer details for an X post, when X returned them. */
+  post: XPost | null;
+};
+
+export type XPost = {
+  name: string;
+  handle: string;
+  avatar: string;
+  /** ISO date the post was made. */
+  postedAt: string;
+  text: string;
+  /** X only shares the start of long posts. */
+  truncated: boolean;
+  /** Photos, or thumbnails for videos and GIFs (up to 4). */
+  media: { url: string; width: number; height: number; video: boolean }[];
 };
 
 /** The anchor a link note gets on /links, from its file name. */
@@ -85,7 +100,7 @@ async function fetchJson(url: string): Promise<any | null> {
   }
 }
 
-type Preview = { title: string; source: string; description: string };
+type Preview = { title: string; source: string; description: string; post?: XPost };
 
 async function previewYoutube(url: string): Promise<Preview | null> {
   const data = await fetchJson(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`);
@@ -93,7 +108,52 @@ async function previewYoutube(url: string): Promise<Preview | null> {
   return { title: data.title, source: data.author_name ?? "YouTube", description: "" };
 }
 
+/** The token X's embed widget sends with each request, derived from the post id. */
+const syndicationToken = (id: string) =>
+  ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
+
+const unescapeHtml = (s: string) =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+/** Rich post data from X's public embed endpoint (what its embed widget uses). */
+async function fetchXPost(id: string): Promise<XPost | null> {
+  const d = await fetchJson(
+    `https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=${syndicationToken(id)}`
+  );
+  if (!d?.user || typeof d.text !== "string") return null;
+  // Indices count code points; the visible text excludes trailing media links.
+  const [start, end] = Array.isArray(d.display_text_range) ? d.display_text_range : [0, undefined];
+  let text = Array.from(d.text as string).slice(start, end).join("");
+  for (const u of d.entities?.urls ?? []) {
+    if (u.url && u.display_url) text = text.split(u.url).join(u.display_url);
+  }
+  const truncated = Boolean(d.note_tweet);
+  text = unescapeHtml(text).trim() + (truncated ? "…" : "");
+  const media = (d.mediaDetails ?? []).slice(0, 4).map((m: any) => ({
+    url: String(m.media_url_https),
+    width: m.original_info?.width ?? 16,
+    height: m.original_info?.height ?? 9,
+    video: m.type !== "photo",
+  }));
+  return {
+    name: String(d.user.name ?? d.user.screen_name),
+    handle: String(d.user.screen_name),
+    avatar: String(d.user.profile_image_url_https ?? "").replace("_normal.", "_bigger."),
+    postedAt: String(d.created_at ?? ""),
+    text,
+    truncated,
+    media,
+  };
+}
+
 async function previewX(url: string): Promise<Preview | null> {
+  const id = new URL(url).pathname.match(/\/status\/(\d+)/)?.[1];
+  const post = id ? await fetchXPost(id) : null;
+  if (post) {
+    return { title: "", source: `${post.name} (@${post.handle})`, description: post.text, post };
+  }
+
+  // Fall back to the oEmbed endpoint: text and author only.
   const data = await fetchJson(
     `https://publish.x.com/oembed?omit_script=1&dnt=true&url=${encodeURIComponent(url)}`
   );
@@ -139,24 +199,54 @@ async function previewArticle(url: string): Promise<Preview | null> {
   };
 }
 
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Remove the shared URL from the commentary. The share sheet may save it bare,
+ * in <angle brackets>, or as a Markdown link whose text spans several lines
+ * ("[dax (@thdxr)\n979 likes · 79 replies](https://x.com/...)").
+ */
+function stripUrl(body: string, url: string): string {
+  const u = escapeRe(url);
+  return body
+    .replace(new RegExp(`\\[[^\\]]*\\]\\(\\s*<?${u}>?\\s*\\)`, "g"), "")
+    .split("\n")
+    .filter((line) => line.trim().replace(/^<|>$/g, "") !== url)
+    .join("\n");
+}
+
+/** Drop tracking parameters (X's ?s=12&t=..., YouTube's si=, utm_*). */
+function cleanUrl(u: URL): string {
+  const clean = new URL(u.href);
+  const host = clean.hostname.replace(/^(www\.|m\.|mobile\.)/, "");
+  if (host === "x.com" || host === "twitter.com") {
+    clean.search = "";
+  } else if (host === "youtube.com" || host === "youtu.be") {
+    for (const key of Array.from(clean.searchParams.keys())) {
+      if (key !== "v" && key !== "t") clean.searchParams.delete(key);
+    }
+  } else {
+    for (const key of Array.from(clean.searchParams.keys())) {
+      if (/^utm_|^(fbclid|gclid|ref_src|ref_url)$/.test(key)) clean.searchParams.delete(key);
+    }
+  }
+  return clean.href;
+}
+
 async function readLink(file: string): Promise<LinkEntry | null> {
   const { data, content } = grayMatter(fs.readFileSync(path.join(DIR, file), "utf8"));
-  let body = content;
+  // The URL is the `url` property, or else the first URL in the body.
   let rawUrl = typeof data.url === "string" ? data.url.trim() : "";
   if (!rawUrl) {
-    // Share-sheet notes are often just the URL: take the first one, and drop it
-    // from the commentary if it was alone on its line.
-    const m = body.match(URL_RE);
+    const m = content.match(URL_RE);
     if (!m) {
       console.warn(`[links] ${file} has no url; skipping`);
       return null;
     }
     rawUrl = m[0];
-    body = body
-      .split("\n")
-      .filter((line) => line.trim().replace(/^<|>$/g, "") !== rawUrl)
-      .join("\n");
   }
+  // Whatever is left once the URL is removed is the commentary.
+  const body = stripUrl(content, rawUrl);
 
   let u: URL;
   try {
@@ -165,6 +255,8 @@ async function readLink(file: string): Promise<LinkEntry | null> {
     console.warn(`[links] ${file} has an invalid url (${rawUrl}); skipping`);
     return null;
   }
+  rawUrl = cleanUrl(u);
+  u = new URL(rawUrl);
 
   const videoId = youtubeId(u);
   const kind: LinkKind = videoId ? "youtube" : isXPost(u) ? "x" : "article";
@@ -182,6 +274,7 @@ async function readLink(file: string): Promise<LinkEntry | null> {
     title: (data.title ? String(data.title) : preview?.title) || (kind === "x" ? "" : host),
     source: preview?.source || host,
     description: preview?.description ?? "",
+    post: preview?.post ?? null,
     comment: body.trim() ? await markdownToHtml(body) : "",
   };
 }
