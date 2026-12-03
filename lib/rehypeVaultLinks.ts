@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
+import { slugFromFileName } from "./slug";
 import slugify from "slugify";
 
 /**
@@ -45,7 +46,13 @@ function resolvePublic(urlPath: string): string {
 
 function rewrite(url: string): string {
   const content = url.match(CONTENT_LINK);
-  if (content) return `/${content[1]}/${content[2]}${content[3] ?? ""}`;
+  if (content) {
+    let name = content[2];
+    try {
+      name = decodeURIComponent(name);
+    } catch {}
+    return `/${content[1]}/${slugFromFileName(name)}${content[3] ?? ""}`;
+  }
   const link = url.match(LINKS_LINK);
   if (link) return `/links#${slugify(decodeURIComponent(link[1]), { lower: true, strict: true })}`;
   if (url.startsWith("/public/")) return resolvePublic(url.slice("/public".length));
