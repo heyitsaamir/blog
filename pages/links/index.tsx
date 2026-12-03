@@ -131,6 +131,9 @@ export default function LinksIndex({ links }: Props) {
                       {format(parseISO(link.date), "MMMM d, yyyy")}
                     </a>
                   )}
+                  {link.heading && (
+                    <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">{link.heading}</h2>
+                  )}
                   <Preview link={link} />
                   {link.comment && (
                     <div className="prose dark:prose-invert max-w-none">
