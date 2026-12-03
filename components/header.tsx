@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 
 const NAV = [
-	{ href: "/", label: "Posts", match: (p: string) => p === "/" || p.startsWith("/posts") },
+	{ href: "/posts", label: "Posts", match: (p: string) => p.startsWith("/posts") },
 	{ href: "/til", label: "TIL", match: (p: string) => p.startsWith("/til") },
 	{ href: "/links", label: "Links", match: (p: string) => p.startsWith("/links") },
 ];
