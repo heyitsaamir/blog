@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import grayMatter from "gray-matter";
 import type PostType from "../interfaces/post";
+import { slugFromFileName } from "./slug";
 
 // Pushed from the Blog vault by the Enveloppe Obsidian plugin — don't edit by hand.
 // "posts" are regular posts; "til" are short Today-I-Learned notes.
@@ -12,7 +13,7 @@ const dirFor = (kind: ContentKind) => path.join(process.cwd(), "content", kind);
 function readEntry(kind: ContentKind, file: string): PostType {
   const { data, content } = grayMatter(fs.readFileSync(path.join(dirFor(kind), file), "utf8"));
   const date = data.date instanceof Date ? data.date.toISOString() : String(data.date);
-  const slug = file.replace(/\.md$/, "");
+  const slug = slugFromFileName(file);
   return {
     slug,
     title: data.title ? String(data.title) : slug,
@@ -35,10 +36,10 @@ function getAll(kind: ContentKind): PostType[] {
 
 function getBySlug(kind: ContentKind, slug: string): PostType | null {
   const dir = dirFor(kind);
-  const file = `${slug}.md`;
   // Only allow slugs that map to a real file (no path traversal).
-  if (!fs.existsSync(dir) || !fs.readdirSync(dir).includes(file)) return null;
-  return readEntry(kind, file);
+  if (!fs.existsSync(dir)) return null;
+  const file = fs.readdirSync(dir).find((f) => f.endsWith(".md") && slugFromFileName(f) === slug);
+  return file ? readEntry(kind, file) : null;
 }
 
 export async function getAllPosts(): Promise<PostType[]> {

@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
+import { slugFromFileName } from "./slug";
+import slugify from "slugify";
 
 /**
  * Posts are pushed from the Blog vault by the Enveloppe Obsidian plugin, which
@@ -9,6 +11,7 @@ import { visit } from "unist-util-visit";
  *
  *   /content/posts/<slug>.md#x  -> /posts/<slug>#x
  *   /content/til/<slug>.md      -> /til/<slug>
+ *   /content/links/<slug>.md    -> /links#<slug>
  *   /public/images/a.png        -> /images/a.png   (Next serves public/ at /)
  *
  * Enveloppe also turns `![[a.png|600]]` into `![600](...)`, so a purely
@@ -19,6 +22,8 @@ import { visit } from "unist-util-visit";
  * are resolved to the real file by comparing normalized names.
  */
 const CONTENT_LINK = /^\/content\/(posts|til)\/([^#?]+?)(?:\.md)?([#?].*)?$/;
+// A link to a shared link note goes to its spot on the /links page.
+const LINKS_LINK = /^\/content\/links\/([^#?]+?)(?:\.md)?(?:[#?].*)?$/;
 const SIZE_ALT = /^(\d+)(?:x(\d+))?$/;
 
 const normalize = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, "-");
@@ -41,7 +46,15 @@ function resolvePublic(urlPath: string): string {
 
 function rewrite(url: string): string {
   const content = url.match(CONTENT_LINK);
-  if (content) return `/${content[1]}/${content[2]}${content[3] ?? ""}`;
+  if (content) {
+    let name = content[2];
+    try {
+      name = decodeURIComponent(name);
+    } catch {}
+    return `/${content[1]}/${slugFromFileName(name)}${content[3] ?? ""}`;
+  }
+  const link = url.match(LINKS_LINK);
+  if (link) return `/links#${slugify(decodeURIComponent(link[1]), { lower: true, strict: true })}`;
   if (url.startsWith("/public/")) return resolvePublic(url.slice("/public".length));
   return url;
 }

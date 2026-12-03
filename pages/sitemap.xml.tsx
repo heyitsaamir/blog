@@ -23,6 +23,12 @@ function generateSiteMap(posts: { path: string; date: string }[]) {
        <changefreq>daily</changefreq>
        <priority>0.8</priority>
      </url>
+     <!-- Links page -->
+     <url>
+       <loc>${SITE_URL}/links</loc>
+       <changefreq>daily</changefreq>
+       <priority>0.6</priority>
+     </url>
      <!-- Individual posts and TILs -->
      ${posts
        .map(({ path, date }) => {
