@@ -15,7 +15,7 @@ import { contentDate } from "./contentDate";
  *   ---
  *   date: 2026-12-02        # optional: otherwise the date it was first published
  *   url: https://...        # optional: otherwise the first URL in the body
- *   title: ...              # optional: otherwise fetched from the page
+ *   title: ...              # optional: otherwise the note name, or fetched from the page
  *   ---
  *   Optional commentary in markdown.
  *
@@ -31,6 +31,8 @@ export type LinkEntry = {
   url: string;
   kind: LinkKind;
   title: string;
+  /** Your own title (the `title` property or a renamed note), when it differs from the page's. */
+  heading: string;
   /** Channel, X handle, or site name. */
   source: string;
   description: string;
@@ -260,6 +262,11 @@ async function readLink(file: string): Promise<LinkEntry | null> {
 
   const videoId = youtubeId(u);
   const kind: LinkKind = videoId ? "youtube" : isXPost(u) ? "x" : "article";
+  // A `title` property wins; otherwise a note you've renamed. The share sheet's
+  // default names ("Post by @thdxr on X", "Untitled 2") don't count.
+  const noteName = file.replace(/\.md$/, "");
+  const defaultName = /^(Post by @\S+ on X|Untitled)( \d+)?$/i.test(noteName);
+  const custom = data.title ? String(data.title) : defaultName ? "" : noteName;
   const preview =
     kind === "youtube" ? await previewYoutube(rawUrl) : kind === "x" ? await previewX(rawUrl) : await previewArticle(rawUrl);
   const host = u.hostname.replace(/^www\./, "");
@@ -271,7 +278,8 @@ async function readLink(file: string): Promise<LinkEntry | null> {
     url: rawUrl,
     kind,
     videoId,
-    title: (data.title ? String(data.title) : preview?.title) || (kind === "x" ? "" : host),
+    title: custom || preview?.title || (kind === "x" ? "" : host),
+    heading: custom && custom !== preview?.title ? custom : "",
     source: preview?.source || host,
     description: preview?.description ?? "",
     post: preview?.post ?? null,
