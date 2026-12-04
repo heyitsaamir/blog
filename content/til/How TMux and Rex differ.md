@@ -3,6 +3,7 @@ With the latest release of [Rex](https://www.superlogical.com/rex/docs/what-is-r
 For this we first need to understand how TMux works. TMux is essentially a service that has two parts - 
 1. The main background service that holds the various child processes and the final visual state 
 2. The client application which runs in the user’s terminal application and sends keystrokes from the user to the main service and renders the final screen for the user. 
+
 Since these two parts are separate, your programs outlast your client being alive. The server is also responsible for remembering the state of the screen including the scrollback buffer for each program. 
 Since TMux itself is just a terminal program which creates **virtual** panes for all its visible programs. It needs to manage the visuals of the screen as well so the server also needs to build a composition of what the screen looks like for the user based on the child programs’ outputs, and the various borders and other visual elements. 
 This forces is TMux to do two passes to show the final output:
