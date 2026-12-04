@@ -15,9 +15,15 @@ const FADE_MS = 300;
 
 type Phase = "idle" | "armed" | "committed" | "fading";
 
+// Whether a mouse is over the name. Module-level so it survives the header
+// remounting when a click navigates to another page, which would otherwise
+// drop the hover effect until the mouse moves.
+let mouseInside = false;
+
 const Name = () => (
 	<>
-		aamir jawaid<span className="name-mark__dot">.</span>
+		<span className="name-mark__under">aamir jawaid</span>
+		<span className="name-mark__dot">.</span>
 	</>
 );
 
@@ -25,6 +31,12 @@ const NameMark = () => {
 	const { toggleTheme } = useTheme();
 	const [phase, setPhase] = useState<Phase>("idle");
 	const [from, setFrom] = useState<"light" | "dark">("light");
+	// Drives the underline + dot hop. Hover for mice, press for touch, since
+	// touch screens never get :hover.
+	const [active, setActive] = useState(false);
+	// Restored on mount after a navigation: show it without replaying.
+	const [instant, setInstant] = useState(false);
+	const ref = useRef<HTMLSpanElement>(null);
 	const timers = useRef<number[]>([]);
 	// Set once the press has gone past a plain tap, so the release doesn't navigate.
 	const suppressClick = useRef(false);
@@ -36,7 +48,48 @@ const NameMark = () => {
 
 	useEffect(() => clearTimers, []);
 
+	useEffect(() => {
+		if (!mouseInside) return;
+		setActive(true);
+		setInstant(true);
+		// The name may have landed somewhere else on the new page; check on the
+		// first mouse move whether it's still under the pointer.
+		const check = (e: PointerEvent) => {
+			if (e.pointerType !== "mouse") return;
+			if (!ref.current?.contains(e.target as Node)) {
+				mouseInside = false;
+				setActive(false);
+			}
+			setInstant(false);
+			document.removeEventListener("pointermove", check);
+		};
+		document.addEventListener("pointermove", check);
+		return () => document.removeEventListener("pointermove", check);
+	}, []);
+
+	const enter = (e: React.PointerEvent) => {
+		if (e.pointerType !== "mouse") return;
+		mouseInside = true;
+		setActive(true);
+	};
+
+	const leave = (e: React.PointerEvent) => {
+		if (e.pointerType === "mouse") mouseInside = false;
+		setInstant(false);
+		setActive(false);
+		cancel();
+	};
+
+	const release = (e: React.PointerEvent) => {
+		if (e.pointerType !== "mouse") setActive(false);
+		cancel();
+	};
+
 	const start = (e: React.PointerEvent) => {
+		if (e.pointerType !== "mouse") {
+			setInstant(false);
+			setActive(true);
+		}
 		if (e.button !== 0 || phase === "committed" || phase === "fading") return;
 		clearTimers();
 		suppressClick.current = false;
@@ -64,16 +117,24 @@ const NameMark = () => {
 	};
 
 	return (
-		<span className="name-mark" data-phase={phase} data-from={from}>
+		<span
+			ref={ref}
+			className="name-mark"
+			data-phase={phase}
+			data-from={from}
+			data-active={active || undefined}
+			data-instant={instant || undefined}
+		>
 			<Link
 				href="/"
 				className="name-mark__link"
 				data-text="aamir jawaid"
 				draggable={false}
+				onPointerEnter={enter}
 				onPointerDown={start}
-				onPointerUp={cancel}
-				onPointerLeave={cancel}
-				onPointerCancel={cancel}
+				onPointerUp={release}
+				onPointerLeave={leave}
+				onPointerCancel={leave}
 				onContextMenu={(e) => e.preventDefault()}
 				onClick={(e) => {
 					if (suppressClick.current) {

@@ -96,16 +96,24 @@
     animation: name-mark-dot 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
   }
 
-  /* Only real pointers get the hover effect; on touch screens a tap would
-     otherwise leave the underline stuck on. */
-  @media (hover: hover) {
-    .name-mark__link:hover::after {
-      clip-path: inset(0 0 0 0);
-    }
+  /* data-active is set by NameMark.tsx: on mouse hover (kept through a click
+     that navigates), and while a finger is pressing on touch screens, which
+     never get :hover. data-instant shows it without replaying, after the
+     header remounts on a new page. */
+  .name-mark[data-active] .name-mark__link::after {
+    clip-path: inset(0 0 0 0);
+  }
 
-    .name-mark__link:hover + .name-mark__dot {
-      animation: name-mark-dot 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
-    }
+  .name-mark[data-active] .name-mark__link + .name-mark__dot {
+    animation: name-mark-dot 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
+  }
+
+  .name-mark[data-instant] .name-mark__link::after {
+    transition: none;
+  }
+
+  .name-mark[data-instant] .name-mark__link + .name-mark__dot {
+    animation: none;
   }
 
   @keyframes name-mark-dot {
@@ -186,6 +194,13 @@
     transition: clip-path 1000ms linear;
   }
 
+  /* The bar covers the real link, so its copies carry the underline too.
+     currentColor keeps it in each layer's ink, so the wipe inverts it. */
+  .name-mark[data-active] .name-mark__under {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   /* After the switch the wipe matches the page, so fading the bar out (with
      the wipe held full) is seamless. */
   .name-mark[data-phase="fading"] .name-mark__fx {
@@ -195,7 +210,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .name-mark__link::after { transition: none; }
-    .name-mark__link:hover + .name-mark__dot,
+    .name-mark[data-active] .name-mark__link + .name-mark__dot,
     .name-mark__link:focus-visible + .name-mark__dot { animation: none; }
   }
 }
