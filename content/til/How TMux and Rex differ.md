@@ -5,10 +5,12 @@ For this we first need to understand how TMux works. TMux is essentially a servi
 2. The client application which runs in the user’s terminal application and sends keystrokes from the user to the main service and renders the final screen for the user. 
 
 Since these two parts are separate, your programs outlast your client being alive. The server is also responsible for remembering the state of the screen including the scrollback buffer for each program. 
-Since TMux itself is just a terminal program which creates **virtual** panes for all its visible programs. It needs to manage the visuals of the screen as well so the server also needs to build a composition of what the screen looks like for the user based on the child programs’ outputs, and the various borders and other visual elements. 
+
+TMux itself is just a terminal program which creates **virtual** panes for all its visible programs. It needs to manage the visuals of the screen as well so the server also needs to build a composition of what the screen looks like for the user based on the child programs’ outputs, and the various borders and other visual elements. 
+
 This forces is TMux to do two passes to show the final output:
-3. The first pass receives the output from the PTY of the actual program. In this first pass TMux is essentially building a copy of the output and storing the programs state. 
-4. The second pass takes all the various outputs from all its visible programs and figures out exactly which character gets inserted for each available spot in the terminal window.
+1. The first pass receives the output from the PTY of the actual program. In this first pass TMux is essentially building a copy of the output and storing the programs state. 
+2. The second pass takes all the various outputs from all its visible programs and figures out exactly which character gets inserted for each available spot in the terminal window.
 
 This has been an extremely common setup for developers for decades. The main issues with this are speed (since it’s managing a virtual layout at all times) and fighting the client terminal when it comes to things like selecting text (since the client terminal has no idea about physical borders between different program outputs).
 
