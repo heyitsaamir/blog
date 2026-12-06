@@ -11,7 +11,7 @@ import slugify from "slugify";
  *
  *   /content/posts/<slug>.md#x  -> /posts/<slug>#x
  *   /content/til/<slug>.md      -> /til/<slug>
- *   /content/links/<slug>.md    -> /links#<slug>
+ *   /content/links/<slug>.md    -> /links/<slug>
  *   /public/images/a.png        -> /images/a.png   (Next serves public/ at /)
  *
  * Enveloppe also turns `![[a.png|600]]` into `![600](...)`, so a purely
@@ -22,7 +22,7 @@ import slugify from "slugify";
  * are resolved to the real file by comparing normalized names.
  */
 const CONTENT_LINK = /^\/content\/(posts|til)\/([^#?]+?)(?:\.md)?([#?].*)?$/;
-// A link to a shared link note goes to its spot on the /links page.
+// A link to a shared link note goes to its details page.
 const LINKS_LINK = /^\/content\/links\/([^#?]+?)(?:\.md)?(?:[#?].*)?$/;
 const SIZE_ALT = /^(\d+)(?:x(\d+))?$/;
 
@@ -54,7 +54,7 @@ function rewrite(url: string): string {
     return `/${content[1]}/${slugFromFileName(name)}${content[3] ?? ""}`;
   }
   const link = url.match(LINKS_LINK);
-  if (link) return `/links#${slugify(decodeURIComponent(link[1]), { lower: true, strict: true })}`;
+  if (link) return `/links/${slugify(decodeURIComponent(link[1]), { lower: true, strict: true })}`;
   if (url.startsWith("/public/")) return resolvePublic(url.slice("/public".length));
   return url;
 }

@@ -34,6 +34,8 @@ const LIST_PAGE: Record<Kind, string> = { post: "/posts", til: "/til", link: "/l
 const labelLink =
   "uppercase tracking-wider text-xs text-stone-400 dark:text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:underline underline-offset-4 transition-colors";
 const muted = "text-sm text-stone-500 dark:text-stone-400";
+const feedTitle =
+  "text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-400 transition-colors";
 
 function Item({ item, featured = false }: { item: FeedItem; featured?: boolean }) {
   const date = format(parseISO(item.date), "MMM d, yyyy");
@@ -64,12 +66,16 @@ function Item({ item, featured = false }: { item: FeedItem; featured?: boolean }
     <li className="flex items-baseline gap-3">
       {tag}
       <span className="min-w-0">
-        <Link
-          href={item.href}
-          className="text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-400 transition-colors"
-        >
-          {item.title}
-        </Link>
+        {/* A link without commentary goes straight to the page it points at. */}
+        {/^https?:\/\//.test(item.href) ? (
+          <a href={item.href} target="_blank" rel="noopener noreferrer" className={feedTitle}>
+            {item.title} <span className={muted}>↗</span>
+          </a>
+        ) : (
+          <Link href={item.href} className={feedTitle}>
+            {item.title}
+          </Link>
+        )}
         <span className={`ml-2 ${muted}`}>
           {item.detail ? `${item.detail} · ` : ""}
           {date}
@@ -174,9 +180,8 @@ export const getStaticProps = async () => {
       kind: "link" as const,
       key: `link-${l.slug}`,
       date: l.date,
-      // X posts have no title, so use the start of the post itself.
-      title: l.title || (l.description.length > 90 ? `${l.description.slice(0, 90).trimEnd()}…` : l.description) || l.url,
-      href: `/links#${l.slug}`,
+      title: l.displayTitle,
+      href: l.href,
       detail: l.source,
     })),
   ]

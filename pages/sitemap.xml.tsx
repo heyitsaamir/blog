@@ -1,5 +1,6 @@
 import { GetServerSideProps } from "next";
 import { getAllPosts, getAllTils } from "../lib/postsApi";
+import { getAllLinks } from "../lib/linksApi";
 import { SITE_URL } from "../lib/constants";
 
 function generateSiteMap(posts: { path: string; date: string }[]) {
@@ -29,7 +30,7 @@ function generateSiteMap(posts: { path: string; date: string }[]) {
        <changefreq>daily</changefreq>
        <priority>0.6</priority>
      </url>
-     <!-- Individual posts and TILs -->
+     <!-- Individual posts, TILs and links -->
      ${posts
        .map(({ path, date }) => {
          return `
@@ -52,11 +53,13 @@ function SiteMap() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const [posts, tils] = await Promise.all([getAllPosts(), getAllTils()]);
+  const [posts, tils, links] = await Promise.all([getAllPosts(), getAllTils(), getAllLinks()]);
 
   const sitemap = generateSiteMap([
     ...posts.map((post) => ({ path: `/posts/${post.slug}`, date: post.date })),
     ...tils.map((til) => ({ path: `/til/${til.slug}`, date: til.date })),
+    // Only links with commentary have a page of their own worth indexing.
+    ...links.filter((l) => l.comment).map((l) => ({ path: l.href, date: l.date })),
   ]);
 
   res.setHeader("Content-Type", "text/xml");

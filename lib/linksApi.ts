@@ -42,6 +42,10 @@ export type LinkEntry = {
   comment: string;
   /** Richer details for an X post, when X returned them. */
   post: XPost | null;
+  /** What lists show: your title, the page's, or the start of an X post. */
+  displayTitle: string;
+  /** Where lists send readers: the details page when there's commentary, else the link itself. */
+  href: string;
 };
 
 export type XPost = {
@@ -57,7 +61,7 @@ export type XPost = {
   media: { url: string; width: number; height: number; video: boolean }[];
 };
 
-/** The anchor a link note gets on /links, from its file name. */
+/** A link note's slug (its details page is /links/<slug>), from its file name. */
 export const linkAnchor = (name: string) => slugify(name, { lower: true, strict: true });
 
 const DIR = path.join(process.cwd(), "content", "links");
@@ -272,18 +276,26 @@ async function readLink(file: string): Promise<LinkEntry | null> {
   const host = u.hostname.replace(/^www\./, "");
 
   const date = contentDate(data.date, path.join(DIR, file));
+  const slug = linkAnchor(noteName);
+  const title = custom || preview?.title || (kind === "x" ? "" : host);
+  const description = preview?.description ?? "";
+  const comment = body.trim() ? await markdownToHtml(body) : "";
   return {
-    slug: linkAnchor(file.replace(/\.md$/, "")),
+    slug,
     date,
     url: rawUrl,
     kind,
     videoId,
-    title: custom || preview?.title || (kind === "x" ? "" : host),
+    title,
     heading: custom && custom !== preview?.title ? custom : "",
     source: preview?.source || host,
-    description: preview?.description ?? "",
+    description,
     post: preview?.post ?? null,
-    comment: body.trim() ? await markdownToHtml(body) : "",
+    comment,
+    // X posts have no title, so use the start of the post itself.
+    displayTitle:
+      title || (description.length > 90 ? `${description.slice(0, 90).trimEnd()}…` : description) || rawUrl,
+    href: comment ? `/links/${slug}` : rawUrl,
   };
 }
 
@@ -292,4 +304,10 @@ export async function getAllLinks(): Promise<LinkEntry[]> {
   const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".md"));
   const links = (await Promise.all(files.map(readLink))).filter((l): l is LinkEntry => l !== null);
   return links.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export async function getLinkBySlug(slug: string): Promise<LinkEntry | null> {
+  if (!fs.existsSync(DIR)) return null;
+  const file = fs.readdirSync(DIR).find((f) => f.endsWith(".md") && linkAnchor(f.replace(/\.md$/, "")) === slug);
+  return file ? readLink(file) : null;
 }
