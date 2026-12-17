@@ -108,7 +108,7 @@ const Meta = ({
       <meta name="theme-color" content="#000" />
 
       {/* RSS Feed */}
-      <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
+      <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={`${SITE_URL}/feed.xml`} />
     </Head>
   );
 };
