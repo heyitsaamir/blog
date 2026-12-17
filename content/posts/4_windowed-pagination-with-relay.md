@@ -1,11 +1,12 @@
 ---
+publish: true
 title: Windowed pagination with Relay
-date: '2021-12-11T12:15:00-08:00'
-excerpt: >-
-  How we changed our pagination from infinite scroll to windowed pagination
-  using relay.
-tags: []
+slug: 4_windowed-pagination-with-relay
+date: 2021-12-11T12:15:00-08:00
+excerpt: How we changed our pagination from infinite scroll to windowed pagination using relay.
 ---
+
+
 # Windowed Pagination with Relay
 
 Relay-style pagination is a popular option for paginating graphql queries. It differs from offset-style pagination in the sense that it uses cursors to keep track of the start and end of pages as opposed to offsets. This allows you to begin pagination at a particular node as opposed to a particular offset. There are a number of tradeoffs between the two styles of pagination. More details can be found [here](https://dev.to/mandiwise/graphql-pagination-primer-offset-vs-cursor-vs-relay-style-pagination-1a60).
