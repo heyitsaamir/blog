@@ -15,6 +15,9 @@
 # production
 /build
 
+# link-preview cards, generated before each build (scripts/generate-og-images.ts)
+/public/og/
+
 # misc
 .DS_Store
 *.pem

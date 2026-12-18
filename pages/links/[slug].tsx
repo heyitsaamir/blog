@@ -4,7 +4,7 @@ import Layout from "../../components/layout";
 import LinkPreview from "../../components/link-preview";
 import markdownStyles from "../../components/markdown-styles.module.css";
 import { getAllLinks, getLinkBySlug, type LinkEntry } from "../../lib/linksApi";
-import { SITE_URL } from "../../lib/constants";
+import { SITE_URL, ogImageUrl } from "../../lib/constants";
 
 type Props = {
   link: LinkEntry;
@@ -23,6 +23,7 @@ export default function LinkPage({ link }: Props) {
         title: link.displayTitle,
         description: plain.slice(0, 160) || `${link.displayTitle}, shared by Aamir Jawaid.`,
         canonicalUrl: `${SITE_URL}/links/${link.slug}`,
+        ogImage: ogImageUrl(`/links/${link.slug}`),
         ogType: "article",
         publishedTime: link.date,
       }}

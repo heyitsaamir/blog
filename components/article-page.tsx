@@ -4,7 +4,7 @@ import Layout from "./layout";
 import PostBody from "./post-body";
 import PostHeader from "./post-header";
 import type PostType from "../interfaces/post";
-import { SITE_URL, SITE_NAME, AUTHOR_NAME } from "../lib/constants";
+import { SITE_URL, SITE_NAME, AUTHOR_NAME, ogImageUrl } from "../lib/constants";
 
 type Props = {
   post: PostType;
@@ -18,6 +18,11 @@ type Props = {
 export default function ArticlePage({ post, basePath, backLink }: Props) {
   const canonicalUrl = `${SITE_URL}${basePath}/${post.slug}`;
   const description = post.excerpt || `${post.title} - Read more on ${SITE_NAME}`;
+  // A frontmatter `ogImage` wins; otherwise the card generated before the build.
+  const custom = post.ogImage?.url;
+  const image = custom
+    ? custom.startsWith("/") ? `${SITE_URL}${custom}` : custom
+    : ogImageUrl(`${basePath}/${post.slug}`);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -30,7 +35,7 @@ export default function ArticlePage({ post, basePath, backLink }: Props) {
     dateModified: post.date,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
     url: canonicalUrl,
-    ...(post.ogImage?.url && { image: post.ogImage.url }),
+    image,
     ...(post.labels?.length && { keywords: post.labels.join(", ") }),
   };
 
@@ -39,7 +44,7 @@ export default function ArticlePage({ post, basePath, backLink }: Props) {
       meta={{
         title: post.title,
         description,
-        ogImage: post.ogImage?.url,
+        ogImage: image,
         ogType: "article",
         canonicalUrl,
         publishedTime: post.date,

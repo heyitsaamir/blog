@@ -2,7 +2,9 @@
   "private": true,
   "scripts": {
     "dev": "next",
+    "prebuild": "npm run og",
     "build": "next build",
+    "og": "tsx scripts/generate-og-images.ts",
     "start": "next start",
     "typecheck": "tsc"
   },
@@ -33,12 +35,17 @@
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
+    "@fontsource/courier-prime": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^18.0.3",
     "@types/react": "18.2.23",
     "@types/react-dom": "^18.0.6",
     "autoprefixer": "^10.4.7",
     "prettier": "3.2.5",
+    "satori": "^0.67.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.1.4",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
 }

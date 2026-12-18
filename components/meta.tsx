@@ -5,6 +5,9 @@ import {
   SITE_DESCRIPTION,
   AUTHOR_NAME,
   TWITTER_HANDLE,
+  DEFAULT_OG_IMAGE,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
 } from "../lib/constants";
 
 type MetaProps = {
@@ -29,8 +32,9 @@ const Meta = ({
   tags = [],
 }: MetaProps = {}) => {
   const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
-  const defaultOgImage = `${SITE_URL}/favicon/android-chrome-512x512.png`;
-  const ogImageUrl = ogImage || defaultOgImage;
+  const ogImageUrl = ogImage || DEFAULT_OG_IMAGE;
+  // Our generated cards are a known size; a custom frontmatter image may not be.
+  const isGeneratedCard = ogImageUrl.startsWith(`${SITE_URL}/og/`);
   const canonical = canonicalUrl || SITE_URL;
 
   return (
@@ -51,6 +55,14 @@ const Meta = ({
       <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={ogImageUrl} />
+      {isGeneratedCard && (
+        <>
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+          <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+        </>
+      )}
+      <meta property="og:image:alt" content={title || SITE_NAME} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content="en_US" />
 

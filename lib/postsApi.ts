@@ -23,6 +23,8 @@ function readEntry(kind: ContentKind, file: string): PostType {
     excerpt: data.excerpt ?? "",
     labels: Array.isArray(data.tags) ? data.tags.map(String) : [],
     content,
+    // Optional custom preview image; otherwise the generated card is used.
+    ...(typeof data.ogImage === "string" && data.ogImage.trim() && { ogImage: { url: data.ogImage.trim() } }),
   };
 }
 
