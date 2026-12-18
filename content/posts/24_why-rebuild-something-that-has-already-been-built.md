@@ -1,7 +1,7 @@
 ---
 title: Why rebuild something that has already been built
+excerpt: "Instagram exists, so why build my own photo feed? On why the joy of building is in the process, not just the finished thing."
 date: '2026-11-29T19:46:45Z'
-excerpt: ''
 tags: []
 ---
 Whenever I think about a new project, I often notice a nagging thought that hits:

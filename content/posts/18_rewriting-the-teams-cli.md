@@ -1,6 +1,7 @@
 ---
 publish: true
 title: Rewriting the Teams CLI
+excerpt: "Lessons from building a CLI for two audiences, humans and agents: progressive complexity, interactive prompts, sensible defaults and informative waits."
 slug: 18_rewriting-the-teams-cli
 date: 2026-05-26T05:38:52Z
 ---

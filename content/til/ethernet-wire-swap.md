@@ -2,6 +2,7 @@
 publish: true
 date: 2026-12-01
 title: How swapped ethernet wires can increase noise
+excerpt: "Swapping two wires at a CAT6 jack dropped my speed from 1Gbps to 100Mbps, because twisted pairs only cancel noise when each carries a signal and its mirror."
 slug: ethernet-wire-swap
 tags: []
 ---

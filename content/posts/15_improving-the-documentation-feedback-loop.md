@@ -1,7 +1,7 @@
 ---
 title: Improving the Documentation Feedback Loop
+excerpt: "Turning support questions about the Teams AI Library into doc fixes and GitHub issues with agents, starting from a simple tool-calling doc agent."
 date: '2025-05-24T21:11:34Z'
-excerpt: ''
 tags: []
 ---
 We recently released the [v2 of the Teams AI Library](https://microsoft.github.io/teams-ai/welcome)—a new take on building bots for the Microsoft Teams ecosystem, with a focus on better developer experience.

@@ -1,3 +1,6 @@
+---
+excerpt: "tmux composites every pane into one virtual screen; Rex skips that by giving each program its own real terminal, which makes it faster and keeps native selection."
+---
 With the latest release of 
 Rex
 , I wanted to think through how it and T-Mux were different. 

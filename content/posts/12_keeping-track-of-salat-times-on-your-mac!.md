@@ -1,7 +1,7 @@
 ---
 title: Keeping track of Salat Times - on your mac!
+excerpt: "Why I built SalatTimesBar, a tiny menu bar app for prayer times on the Mac, and the surprisingly hard parts: notarization and auto-updates."
 date: '2025-04-06T05:33:26Z'
-excerpt: ''
 tags: []
 ---
 Muslims are expected to pray 5 times a day. The times for the start of each prayer depend on the angle of the sun relative to where you life. So these are constantly changing depending on the the location and time of the day<sup>1</sup>.

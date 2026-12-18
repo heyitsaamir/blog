@@ -2,6 +2,7 @@
 publish: true
 date: 2026-12-02
 title: Passive NFC tags
+excerpt: "Passive NFC tags have no battery: the reader's coil induces enough current to power the tag's tiny processor and read back its memory."
 slug:
 tags: []
 ---

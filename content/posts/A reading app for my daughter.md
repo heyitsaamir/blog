@@ -1,7 +1,7 @@
 ---
 date: 2026-12-15
 title:
-excerpt:
+excerpt: "How I built a phonics game for my 3-year-old, with spelling and reading exercises shaped by my wife's teaching and rewards that keep a toddler coming back."
 tags: []
 ---
 I've been building a little game for my toddler to help her with spelling and reading. She's 3 and loves listening to me read books. She also knows all her letters and letter-sounds. My wife (an elementary school educator) has a specific way she likes to teach phonics to her students and the off-the-shelf apps don't meet her expectations. The other apps (like Khan Academy Kids) focus on letter sounds or don't effectively exercise the typical strategies educators use in their classrooms to teach kids how to read. 
