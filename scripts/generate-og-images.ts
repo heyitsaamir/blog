@@ -152,6 +152,8 @@ function cardLayout({ label, title, sub, meta }: Card): Node {
 // ---------- paper + ink ----------
 
 // Off-white sheet with a contrast-boosted grain so it survives downscaling and JPEG.
+// The grain is mostly white with dark specks: multiply only darkens, so a mid-grey
+// grain would turn the whole sheet grey and read as beige next to white pages.
 // Identical on every card, so it's drawn once and each card's ink is laid on top.
 const PAPER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="${PAPER}"/>
@@ -159,12 +161,12 @@ const PAPER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="
   <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="7" stitchTiles="stitch"/>
   <feColorMatrix type="saturate" values="0"/>
   <feComponentTransfer>
-    <feFuncR type="linear" slope="2.2" intercept="-0.6"/>
-    <feFuncG type="linear" slope="2.2" intercept="-0.6"/>
-    <feFuncB type="linear" slope="2.2" intercept="-0.6"/>
+    <feFuncR type="linear" slope="2.2" intercept="0.05"/>
+    <feFuncG type="linear" slope="2.2" intercept="0.05"/>
+    <feFuncB type="linear" slope="2.2" intercept="0.05"/>
   </feComponentTransfer>
 </filter>
-<rect width="${W}" height="${H}" filter="url(#grain)" opacity="0.42" style="mix-blend-mode:multiply"/>
+<rect width="${W}" height="${H}" filter="url(#grain)" opacity="0.5" style="mix-blend-mode:multiply"/>
 </svg>`;
 
 const RESVG_OPTIONS = { fitTo: { mode: "width" as const, value: W } };
