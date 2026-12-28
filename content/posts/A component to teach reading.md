@@ -17,6 +17,7 @@ So I added some notches under each tile. The notches serve as visual cues for th
 Notches as visual cues
 
 I added actual phonics sounds that play when the slider reaches the notches, and the notches light up too. Better, but the sounds were still disjointed. So instead of saying C..A..T, my kid would say "C", "A", "T" individually. The blending wasn't happening.
+
 ![v6-drag.gif](/public/images/v6-drag.gif)
 Notches that cued sounds on slider
 
