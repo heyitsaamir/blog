@@ -41,6 +41,6 @@ Magnetic tiles with a slider to encourage saying the whole word
 Now, put it all together to build the tried-and-tested phonics component (tap, drag, blend) --
 
 ![pan.gif](/public/images/pan.gif)
-Tap-B
+Tap-Drag-Blend
 
 I had a fun time building this and iterating with my kiddo. I'm happy with the final result and it's actually helped her read and comprehend full words.
