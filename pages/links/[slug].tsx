@@ -39,7 +39,7 @@ export default function LinkPage({ link }: Props) {
         </div>
         <header className="text-center">
           {link.heading && (
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight mb-3">{link.heading}</h1>
+            <h1 data-bird-home className="text-3xl md:text-4xl font-bold tracking-tight leading-tight mb-3">{link.heading}</h1>
           )}
           {link.date && (
             <p className="text-stone-500 dark:text-stone-400">{format(parseISO(link.date), "MMMM d, yyyy")}</p>

@@ -47,6 +47,11 @@
   main {
       flex: 1;
   }
+
+  /* The bird layer (components/Bird.tsx) is positioned against <body>. */
+  body {
+    position: relative;
+  }
 }
 
 @layer components {
@@ -212,5 +217,119 @@
     .name-mark__link::after { transition: none; }
     .name-mark[data-active] .name-mark__link + .name-mark__dot,
     .name-mark__link:focus-visible + .name-mark__dot { animation: none; }
+  }
+}
+
+/* The bird that perches on the name (components/Bird.tsx). JS moves .bird by
+   transform and sets data-pose / data-wing / --pitch; this is just its look.
+   A silhouette in the same ink as the name, so it follows the theme. */
+@layer components {
+  .bird-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden; /* flying off-screen never widens the page */
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .bird {
+    --bird-ink: theme("colors.stone.900");
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+  }
+
+  .dark .bird {
+    --bird-ink: theme("colors.stone.100");
+  }
+
+  .bird[data-ready] {
+    opacity: 1;
+  }
+
+  /* A slightly bigger target than the bird itself, but not down over the name. */
+  .bird::after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px 0;
+  }
+
+  .bird__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 50% 100%;
+    fill: var(--bird-ink);
+    transition: fill 300ms ease-out;
+  }
+
+  .bird__flip {
+    transform-origin: 20px 0;
+    transform: scaleX(var(--face, 1)); /* instant: turns happen mid-hop (Bird.tsx) */
+  }
+
+  .bird__pitch {
+    transform-origin: 21px 16px;
+    transform: rotate(var(--pitch, 0deg));
+  }
+
+  .bird__legs {
+    fill: none;
+    stroke: var(--bird-ink);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    transition: stroke 300ms ease-out;
+  }
+
+  /* Poses: sitting shows the upright body and legs; flying the level body and
+     the current wing-beat frame; landing sits up with feet out, wings raised. */
+  .bird__flying,
+  .bird__wing {
+    display: none;
+  }
+
+  .bird[data-pose="fly"] .bird__perched {
+    display: none;
+  }
+
+  .bird[data-pose="fly"] .bird__flying {
+    display: inline;
+  }
+
+  .bird[data-pose="fly"][data-wing="up"] .bird__wing[data-frame="up"],
+  .bird[data-pose="fly"][data-wing="mid"] .bird__wing[data-frame="mid"],
+  .bird[data-pose="fly"][data-wing="down"] .bird__wing[data-frame="down"],
+  .bird[data-pose="land"] .bird__wing[data-frame="up"] {
+    display: inline;
+  }
+
+  /* Sitting still: a tail-bob now and then, pivoting on the feet. */
+  .bird[data-pose="perch"] .bird__perched {
+    transform-origin: 20px 29px;
+    animation: bird-bob 12s ease-in-out infinite;
+  }
+
+  @keyframes bird-bob {
+    0%, 90%, 100% { transform: none; }
+    92% { transform: rotate(7deg); }
+    94% { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bird[data-pose] .bird__perched { animation: none; }
+  }
+
+  @media print {
+    .bird-layer { display: none; }
   }
 }

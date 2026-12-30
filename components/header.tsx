@@ -13,10 +13,10 @@ const Header = () => {
 	const { pathname } = useRouter();
 	return (
 		<header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-8">
-			<h2 className="text-2xl md:text-4xl font-bold tracking-tight md:tracking-tighter leading-tight text-stone-900 dark:text-stone-100">
+			<h2 className="text-2xl md:text-4xl font-extrabold tracking-tight md:tracking-tighter leading-tight text-stone-900 dark:text-stone-100">
 				<NameMark />
 			</h2>
-			<nav className="flex gap-5 text-base md:text-lg">
+			<nav className="flex gap-5 text-base md:text-lg font-medium">
 				{NAV.map(({ href, label, match }) => {
 					const active = match(pathname);
 					return (
