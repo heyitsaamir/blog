@@ -39,6 +39,11 @@ const PERCHES = "header nav a, main h1, main h2 a, main li a, [data-perch]";
 /** Where it may wander on pages where home is the title. */
 const DETAIL_PERCHES = "header nav a";
 const ALNUM = /[A-Za-z0-9\u00C0-\u024F]/;
+/** Letters whose top is a notch, a gap or a dot: standing in the middle of
+ *  one looks like the bird has sunk into it. */
+const NOTCHED = "vwxyuijVWXYUM";
+/** A letter it can stand on. */
+const perchable = (ch: string) => ALNUM.test(ch) && !NOTCHED.includes(ch);
 
 type Pt = { x: number; y: number };
 /** home: where it rests and returns to. logo: the name's "d", which it stands on by the stem. */
@@ -139,22 +144,26 @@ const logoPerch = (home: boolean): Perch | null => {
   return el && len ? { el, index: len - 1, home, logo: true } : null;
 };
 
-/** The title on detail pages, standing on the last letter of its first line;
- *  falls back to the logo everywhere else. */
+/** The title on detail pages, standing on the last solid-topped letter of its
+ *  first line (the last letter of any kind if there's none); falls back to the
+ *  logo everywhere else. */
 const homePerch = (): Perch | null => {
   const title = document.querySelector<HTMLElement>("[data-bird-home]");
   const text = title?.textContent ?? "";
   if (title && text) {
     let firstLine: number | null = null;
     let index = -1;
+    let fallback = -1;
     for (let i = 0; i < text.length; i++) {
       if (!ALNUM.test(text[i])) continue;
       const g = glyph(title, i);
       if (!g) continue;
       if (firstLine === null) firstLine = g.lineTop;
       else if (Math.abs(g.lineTop - firstLine) > 2) break;
-      index = i;
+      fallback = i;
+      if (perchable(text[i])) index = i;
     }
+    if (index < 0) index = fallback;
     if (index >= 0) return { el: title, index, home: true };
   }
   return logoPerch(true);
@@ -465,7 +474,7 @@ const Bird = () => {
           const text = el.textContent ?? "";
           const letters: number[] = [];
           for (let i = 0; i < Math.min(text.length, 30); i++)
-            if (ALNUM.test(text[i])) letters.push(i);
+            if (perchable(text[i])) letters.push(i);
           if (!letters.length) return;
           const p = {
             el,
