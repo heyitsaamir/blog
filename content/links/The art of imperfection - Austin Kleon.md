@@ -1,0 +1,1 @@
+[The art of imperfection - Austin Kleon](https://austinkleon.com/2022/12/02/the-art-of-imperfection/)
